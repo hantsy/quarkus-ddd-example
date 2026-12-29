@@ -1,6 +1,90 @@
+# Dependabot configuration for the Quarkus DDD example.
+#
+# The project is a single Maven module, so a single update entry covers it.
+# The dependencies are grouped by ecosystem, so one upstream release opens one
+# pull request instead of one pull request per artifact.
+#
+# The groups use "group-by: dependency-name": a dependency bump becomes a
+# single pull request, and artifacts released together stay together.
+#
+# The Quarkus extensions and the Quarkus JUnit artifact inherit their version
+# from the quarkus-bom, so Dependabot never proposes updates for them on their
+# own - they follow the BOM.
+#
+# Note: Dependabot does not propose snapshot or pre-release versions for Maven
+# dependencies, so only the released versions are proposed.
 version: 2
 updates:
-  - package-ecosystem: maven
+  # Maven dependencies
+  - package-ecosystem: "maven"
     directory: "/"
     schedule:
-      interval: weekly
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "hantsy"
+    assignees:
+      - "hantsy"
+    labels:
+      - "dependencies"
+    groups:
+      # Quarkus platform: the imported BOM, the extensions and the Quarkus
+      # Maven plugin all move with the platform release.
+      quarkus-platform:
+        patterns:
+          - "io.quarkus.platform:*"
+          - "io.quarkus:*"
+        group-by: "dependency-name"
+      # Test tooling: AssertJ, ArchUnit, the WireMock extension and the
+      # JUnit stack.
+      testing:
+        patterns:
+          - "io.quarkiverse.wiremock:*"
+          - "org.wiremock:*"
+          - "org.assertj:*"
+          - "com.tngtech.archunit:*"
+          - "org.junit*:*"
+          - "org.mockito:*"
+          - "org.hamcrest:*"
+          - "org.awaitility:*"
+        group-by: "dependency-name"
+      # Third-party libraries the project pins itself.
+      libraries:
+        patterns:
+          - "commons-validator:*"
+          - "org.projectlombok:*"
+        group-by: "dependency-name"
+      # Maven itself and the Maven Wrapper distribution.
+      maven:
+        patterns:
+          - "org.apache.maven:*"
+          - "org.apache.maven.wrapper:*"
+        group-by: "dependency-name"
+      # The build plugins used by the project.
+      maven-plugins:
+        patterns:
+          - "org.apache.maven.plugins:*"
+          - "org.codehaus.mojo:*"
+        group-by: "dependency-name"
+      # Everything else, so a stray dependency does not open its own PR.
+      other:
+        patterns:
+          - "*"
+        group-by: "dependency-name"
+
+  # GitHub Actions used by the build workflow
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "hantsy"
+    assignees:
+      - "hantsy"
+    labels:
+      - "dependencies"
+    groups:
+      actions:
+        patterns:
+          - "*"
